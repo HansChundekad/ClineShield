@@ -36,6 +36,15 @@ describe('bundle', () => {
     expect(pkg.scripts.typecheck).toBe('tsc --noEmit -p ./');
   });
 
+  it('type-checks before every package (esbuild does not)', () => {
+    expect(pkg.scripts['vscode:prepublish']).toBe('npm run typecheck && npm run compile');
+  });
+
+  it('CI runs the type check', () => {
+    const ci = fs.readFileSync(path.join(root, '..', '.github', 'workflows', 'ci.yml'), 'utf-8');
+    expect(ci).toMatch(/- run: npm run typecheck/);
+  });
+
   it('keeps node_modules and source maps out of the VSIX', () => {
     expect(lines).toContain('node_modules/**');
     expect(lines).toContain('**/*.map');
