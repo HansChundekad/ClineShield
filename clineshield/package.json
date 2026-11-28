@@ -1,16 +1,40 @@
 {
   "name": "clineshield",
   "displayName": "ClineShield",
-  "version": "0.1.0",
-  "description": "Safety guardrails for Cline AI coding assistant",
+  "version": "2.0.0",
+  "description": "Live dashboard for ClineShield, the safety plugin for Cline: every allow, ask and block as it happens, and a map of the files Cline touched.",
   "publisher": "clineshield",
+  "author": "Hans Chundekad",
+  "license": "MIT",
   "icon": "images/icon-128.png",
+  "galleryBanner": {
+    "color": "#15141C",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/HansChundekad/ClineShield#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HansChundekad/ClineShield"
+  },
+  "bugs": {
+    "url": "https://github.com/HansChundekad/ClineShield/issues"
+  },
   "engines": {
     "vscode": "^1.109.0",
     "node": ">=18.0.0"
   },
   "categories": [
+    "AI",
+    "Visualization",
     "Other"
+  ],
+  "keywords": [
+    "cline",
+    "ai",
+    "agent",
+    "safety",
+    "guardrails",
+    "security"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -51,32 +75,18 @@
       {
         "command": "clineshield.clearGeminiKey",
         "title": "ClineShield: Clear Gemini API Key"
-      },
-      {
-        "command": "clineshield.generateTestMetrics",
-        "title": "ClineShield: Generate Test Metrics"
       }
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run typecheck && npm run compile",
+    "compile": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --minify",
+    "watch": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap --watch",
+    "typecheck": "tsc --noEmit -p ./",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:eval": "jest -c ../eval/jest.config.js"
-  },
-  "keywords": [
-    "vscode",
-    "cline",
-    "security"
-  ],
-  "author": "",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/HansChundekad/ClineShield"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
@@ -84,6 +94,7 @@
     "@types/node": "^25.2.3",
     "@types/vscode": "^1.109.0",
     "@vscode/vsce": "^3.7.1",
+    "esbuild": "^0.25.12",
     "jest": "^30.2.0",
     "ts-jest": "^29.4.6",
     "typescript": "^5.9.3"

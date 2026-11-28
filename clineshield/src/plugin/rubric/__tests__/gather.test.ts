@@ -1,4 +1,5 @@
 import * as fs from 'fs/promises';
+import { promises as fsp } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
@@ -103,9 +104,19 @@ describe('gatherAction', () => {
   });
 
   it('out of gather budget: fields unknown, outside-workspace still checked lexically', async () => {
-    const a = await gatherAction(ops(['*** Update File: /etc/hosts', '@@', '-a', '+b', '*** Update File: a.ts', '@@', '-two', '+2']), { ...opts(), budgetMs: 0 });
-    expect(a.changes.map(c => c.outsideWorkspace)).toEqual([true, false]);
-    expect(a.changes[1].original).toBeUndefined();
+    // Reads that never finish, so the 0 ms budget always wins (a fast real read could beat the timer).
+    const pending = () => new Promise<never>(() => {});
+    const stat = jest.spyOn(fsp, 'stat').mockImplementation(pending);
+    const readFile = jest.spyOn(fsp, 'readFile').mockImplementation(pending);
+    try {
+      const a = await gatherAction(ops(['*** Update File: /etc/hosts', '@@', '-a', '+b', '*** Update File: a.ts', '@@', '-two', '+2']), { ...opts(), budgetMs: 0 });
+      expect(a.changes.map(c => c.outsideWorkspace)).toEqual([true, false]);
+      expect(a.changes[1].original).toBeUndefined();
+      expect(a.changes[1].exists).toBeUndefined();
+    } finally {
+      stat.mockRestore();
+      readFile.mockRestore();
+    }
   });
 
   it('respects the gather budget: a slow git yields gitDirty undefined, not a hang', async () => {

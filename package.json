@@ -1,6 +1,6 @@
 {
   "name": "clineshield-cline-plugin",
-  "version": "0.2.0-dev",
+  "version": "2.0.0",
   "private": true,
   "description": "ClineShield Cline plugin manifest. The plugin source lives in clineshield/src/plugin/; the VS Code extension package is clineshield/.",
   "license": "MIT",
