@@ -1,16 +1,40 @@
 {
   "name": "clineshield",
   "displayName": "ClineShield",
-  "version": "0.1.0",
-  "description": "Safety guardrails for Cline AI coding assistant",
+  "version": "2.0.0",
+  "description": "Live dashboard for ClineShield, the safety plugin for Cline: every allow, ask and block as it happens, and a map of the files Cline touched.",
   "publisher": "clineshield",
+  "author": "Hans Chundekad",
+  "license": "MIT",
   "icon": "images/icon-128.png",
+  "galleryBanner": {
+    "color": "#15141C",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/HansChundekad/ClineShield#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HansChundekad/ClineShield"
+  },
+  "bugs": {
+    "url": "https://github.com/HansChundekad/ClineShield/issues"
+  },
   "engines": {
     "vscode": "^1.109.0",
     "node": ">=18.0.0"
   },
   "categories": [
+    "AI",
+    "Visualization",
     "Other"
+  ],
+  "keywords": [
+    "cline",
+    "ai",
+    "agent",
+    "safety",
+    "guardrails",
+    "security"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -51,10 +75,6 @@
       {
         "command": "clineshield.clearGeminiKey",
         "title": "ClineShield: Clear Gemini API Key"
-      },
-      {
-        "command": "clineshield.generateTestMetrics",
-        "title": "ClineShield: Generate Test Metrics"
       }
     ]
   },
@@ -67,17 +87,6 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:eval": "jest -c ../eval/jest.config.js"
-  },
-  "keywords": [
-    "vscode",
-    "cline",
-    "security"
-  ],
-  "author": "",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/HansChundekad/ClineShield"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

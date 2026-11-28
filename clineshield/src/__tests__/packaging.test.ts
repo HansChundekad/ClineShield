@@ -71,3 +71,36 @@ describe('bundle', () => {
     });
   });
 });
+
+describe('manifest', () => {
+  const rootPkg = JSON.parse(fs.readFileSync(path.join(root, '..', 'package.json'), 'utf-8'));
+
+  it('extension and plugin manifests are both 2.0.0', () => {
+    expect(pkg.version).toBe('2.0.0');
+    expect(rootPkg.version).toBe('2.0.0');
+  });
+
+  it('does not ship the Generate Test Metrics dev command', () => {
+    const ids = (pkg.contributes.commands as { command: string }[]).map(c => c.command);
+    expect(ids).not.toContain('clineshield.generateTestMetrics');
+    expect(fs.readFileSync(path.join(root, 'src', 'extension.ts'), 'utf-8')).not.toContain('generateTestMetrics');
+  });
+
+  it('has the Marketplace listing fields', () => {
+    expect(pkg.publisher).toBe('clineshield');
+    expect(pkg.icon).toBe('images/icon-128.png');
+    expect(fs.existsSync(path.join(root, pkg.icon))).toBe(true);
+    expect(pkg.license).toBe('MIT');
+    expect(pkg.repository.url).toBe('https://github.com/HansChundekad/ClineShield');
+    expect(pkg.bugs.url).toBe('https://github.com/HansChundekad/ClineShield/issues');
+    expect(pkg.homepage).toBe('https://github.com/HansChundekad/ClineShield#readme');
+    expect(pkg.categories).toContain('AI');
+    expect(pkg.keywords).toContain('cline');
+    expect(['dark', 'light']).toContain(pkg.galleryBanner.theme);
+  });
+
+  it('has a CHANGELOG with a 2.0.0 entry', () => {
+    const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf-8');
+    expect(changelog).toMatch(/^## 2\.0\.0/m);
+  });
+});

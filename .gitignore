@@ -14,3 +14,6 @@ clineshield/dist/
 
 # ClineShield runtime files (metrics.json, answers.json, diff sidecar, temps, locks)
 .cline-shield/
+
+# Packaged extensions (attach to GitHub releases, never commit)
+*.vsix

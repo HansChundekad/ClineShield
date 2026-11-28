@@ -1,9 +1,7 @@
 import * as vscode from 'vscode';
 import * as os from 'os';
 import { randomUUID } from 'crypto';
-import { appendEvent } from './metrics/writer';
 import { resolveMetricsRoot } from './metrics/metricsRoot';
-import { testEvents } from './metrics/testEvents';
 import { GEMINI_KEY_SECRET, MetricsSidebarProvider } from './sidebar/MetricsSidebarProvider';
 import { ChangeMapProvider } from './changeMap/ChangeMapProvider';
 import { ConfigStore, CONFIG_FILE } from './plugin/config/store';
@@ -80,15 +78,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       void vscode.window.showInformationMessage('ClineShield: Gemini key cleared. Explanations are off.');
     }),
     context.secrets.onDidChange(e => { if (e.key === GEMINI_KEY_SECRET) sidebar.refresh(); }),
-    vscode.commands.registerCommand('clineshield.generateTestMetrics', async () => {
-      if (!metricsRoot) {
-        void vscode.window.showWarningMessage('ClineShield: no workspace open.');
-        return;
-      }
-      const events = testEvents(sessionId, Date.now());
-      for (const event of events) await appendEvent(event, metricsRoot);
-      void vscode.window.showInformationMessage(`ClineShield: generated ${events.length} test events.`);
-    }),
   );
 }
 
