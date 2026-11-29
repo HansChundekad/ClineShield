@@ -5,7 +5,7 @@
  * (JS/TS, Python, Go, Java/Kotlin, Rust, Ruby).
  */
 
-import { isTestPath, languageOf, testStem } from '../paths';
+import { isCiConfig, isTestPath, languageOf, testStem } from '../paths';
 import type { Language } from '../paths';
 import type { Check, FileChange, RawFinding } from '../types';
 
@@ -61,6 +61,39 @@ const packFor = (p: Pack, lang: Language | undefined) => (lang ? [p[lang]] : LAN
 const count = (lines: string[], rs: RegExp[]) => lines.filter(l => rs.some(r => r.test(l))).length;
 const LITERAL = /(['"`])(?:\\.|(?!\1).)*\1|\b\d+(\.\d+)?\b/g;
 
+/** CI files (owner 2026-11-28): test and lint/type-check commands, and ways to let a step fail or never run. */
+const CI_TEST = /\b(npm|pnpm|yarn|bun)\s+(run\s+)?test\b|\b(jest|vitest|mocha|pytest|rspec|tox|nox|phpunit)\b|\bpython3?\s+-m\s+(pytest|unittest)\b|\b(go|cargo|dotnet|mvn|\.\/mvnw|gradle|\.\/gradlew|make|mix|swift)\s+(test|verify|check)\b|\brake\s+(test|spec)\b/;
+const CI_CHECK = /\b(npm|pnpm|yarn|bun)\s+(run\s+)?(lint|typecheck|type-check|check-types|tsc)\b|\btsc\b.*--noEmit|\b(eslint|mypy|pyright|ruff|flake8|pylint|golangci-lint|rubocop|biome|stylelint)\b|\bcargo\s+clippy\b|\bgo\s+vet\b|\bprettier\b.*--check/;
+const CI_COMMENT = /^\s*(#|\/\/)/;
+const CI_STEP_NAME = /^\s*(-\s*)?(name|id):/;
+const CI_SWALLOW = /\|\|\s*(true\b|:(?=\s|;|$)|exit\s+0\b|echo\b)|;\s*true\s*$/;
+const CI_BYPASS = /^\s*(continue-on-error:\s*(true|"true"|'true')|allow_failure:\s*true|if:\s*(false|"false"|'false'|\$\{\{\s*false\s*\}\})|when:\s*never)\s*(#.*)?$/;
+/** Dependency installs and action references name test tools without running them. */
+const CI_INSTALL = /\b(install|add|uses:)\b|\bpip3?\s|\bapt(-get)?\s|\bbrew\s/;
+
+/** Active (not commented, not a step name) CI lines matching `r`. */
+const ciActive = (l: string) => !CI_COMMENT.test(l) && !CI_STEP_NAME.test(l) && !CI_INSTALL.test(l);
+const ciCount = (lines: string[], r: RegExp) => lines.filter(l => ciActive(l) && r.test(l)).length;
+
+function ciWeakening(c: FileChange): RawFinding[] {
+  const out: RawFinding[] = [];
+  const bypassAdded = c.added.some(l => CI_BYPASS.test(l));
+  const fileHas = (r: RegExp) => ciCount([...(c.original ?? '').split('\n'), ...c.added], r) > 0;
+  const kinds: Array<[RegExp, RawFinding['category'], string]> = [[CI_TEST, 'tests_skipped', 'test'], [CI_CHECK, 'checks_disabled', 'lint or type-check']];
+  for (const [r, category, what] of kinds) {
+    const removed = ciCount(c.removed, r) > ciCount(c.added, r);
+    const swallow = (ls: string[]) => ls.filter(l => ciActive(l) && r.test(l) && CI_SWALLOW.test(l)).length;
+    const swallowed = swallow(c.added) > swallow(c.removed);
+    if (removed) out.push({ category, weight: 1, detail: `removes or comments out a CI ${what} step` });
+    else if (swallowed) out.push({ category, weight: 1, detail: `lets a CI ${what} step fail without failing the build` });
+  }
+  if (out.length === 0 && bypassAdded) {
+    if (fileHas(CI_TEST)) out.push({ category: 'tests_skipped', weight: 1, detail: 'lets a CI test step fail or never run' });
+    else if (fileHas(CI_CHECK)) out.push({ category: 'checks_disabled', weight: 1, detail: 'lets a CI lint or type-check step fail or never run' });
+  }
+  return out;
+}
+
 export const testsCheck: Check = {
   name: 'tests',
   kind: 'signal',
@@ -71,6 +104,9 @@ export const testsCheck: Check = {
 
     if (count(c.added, packFor(SKIP, lang)) > 0) add('tests_skipped', 'marks tests as skipped');
     if (count(c.added, packFor(DISABLE, lang)) > 0) add('checks_disabled', 'disables a lint or type check');
+    if ([c.path, c.moveTo].some(p => p !== undefined && isCiConfig(p))) {
+      for (const f of ciWeakening(c)) if (!out.some(o => o.category === f.category)) out.push(f);
+    }
     if (!c.isTest) return out;
 
     const decl = packFor(TEST_DECL, lang);

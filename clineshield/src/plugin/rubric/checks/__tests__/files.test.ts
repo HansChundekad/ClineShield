@@ -1,5 +1,5 @@
 import { shellEditCheck } from '../shell';
-import { fileOpsCheck, filesTouched, locationCheck, rewriteShare, sensitiveCheck, sizeCheck } from '../files';
+import { fileOpsCheck, filesTouched, locationCheck, rewriteShare, sensitiveCheck, sizeCheck, smallFileRewrite } from '../files';
 import { OPTS, action, change, ids, update } from '../../__tests__/fixtures';
 import type { Check, FileChange } from '../../types';
 
@@ -21,6 +21,32 @@ describe('rewriteShare', () => {
     const c = change(update('a.ts', lines(10), [], []), { original: file(10) });
     c.matched = true;
     expect(rewriteShare(c)).toBeUndefined();
+  });
+});
+
+describe('smallFileRewrite (files of 5–19 lines, owner 2026-11-28)', () => {
+  const small = (removed: number, total: number) => {
+    const c = change(update('a.ts', lines(removed), ['x'], []), { original: file(total) });
+    c.matched = true;
+    return c;
+  };
+  it('is the removed share when ≥ 5 lines go', () => expect(smallFileRewrite(small(6, 8))).toBe(0.75));
+  it.each([[4, 8], [4, 4], [20, 20]])('is undefined for %i of %i lines', (r, t) => expect(smallFileRewrite(small(r, t))).toBeUndefined());
+  it('is undefined when the original is unknown or the patch does not match', () => {
+    expect(smallFileRewrite(change(update('a.ts', lines(8), ['x'], [])))).toBeUndefined();
+    const c = small(8, 8);
+    c.matched = false;
+    expect(smallFileRewrite(c)).toBeUndefined();
+  });
+  it('sizeCheck: ≥ 75 % → lower band only (weight 0.5); below 75 % → nothing', () => {
+    expect(run(sizeCheck, small(8, 8))).toEqual([expect.objectContaining({ category: 'rewrite_share', weight: 0.5, detail: '100% of a 8-line file rewritten' })]);
+    expect(run(sizeCheck, small(7, 10))).toEqual([]);
+  });
+  it('fileOpsCheck: a full small-file rewrite never adds uncommitted_lost', () => {
+    const c = small(8, 8);
+    c.exists = true;
+    c.gitTracked = false;
+    expect(run(fileOpsCheck, c)).toEqual([]);
   });
 });
 

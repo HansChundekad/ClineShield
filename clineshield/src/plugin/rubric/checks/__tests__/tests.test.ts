@@ -62,3 +62,70 @@ describe('testAndSource', () => {
     expect(testAndSource.run(t, action([t]), OPTS)).toEqual([]);
   });
 });
+
+describe('testsCheck on CI files (owner 2026-11-28)', () => {
+  const ci = (file: string, removed: string[], added: string[], original?: string) => {
+    const c = change(update(file, removed, added), original === undefined ? {} : { original });
+    if (original !== undefined) c.matched = true;
+    return ids(run(c));
+  };
+
+  it.each([
+    ['.github/workflows/ci.yml', '      - run: npm test'],
+    ['.github/workflows/ci.yml', '      - run: pnpm run test'],
+    ['.gitlab-ci.yml', '    - pytest -q'],
+    ['.gitlab-ci.yml', '    - python -m unittest discover'],
+    ['.circleci/config.yml', '          command: go test ./...'],
+    ['Jenkinsfile', "        sh 'mvn verify'"],
+    ['azure-pipelines.yml', '  - script: cargo test'],
+    ['.travis.yml', '  - bundle exec rspec'],
+  ])('a test command removed from %s → tests_skipped', (file, line) => {
+    expect(ci(file, [line], [])).toEqual(['tests_skipped']);
+  });
+
+  it.each([['#'], ['//']])('a test command commented out with %s → tests_skipped', mark => {
+    expect(ci('Jenkinsfile', ["        sh 'npm test'"], [`        ${mark} sh 'npm test'`])).toEqual(['tests_skipped']);
+  });
+
+  it.each(['      - run: npm run lint', '      - run: npx tsc --noEmit', '    - ruff check .', '      - run: cargo clippy -- -D warnings'])(
+    'a check command removed: %s → checks_disabled', line => expect(ci('.github/workflows/ci.yml', [line], [])).toEqual(['checks_disabled']),
+  );
+
+  it.each(['      - run: npm test || true', '      - run: pytest || exit 0', '      - run: go test ./... || :'])(
+    'a test command made to always pass: %s → tests_skipped', line => expect(ci('.github/workflows/ci.yml', ['      - run: npm test'], [line])).toEqual(['tests_skipped']),
+  );
+
+  it.each(['        continue-on-error: true', '    if: false', '    if: ${{ false }}', '  allow_failure: true', '  when: never'])(
+    'bypass %s in a file with tests → tests_skipped; with only lint → checks_disabled; neither → nothing', line => {
+      expect(ci('.github/workflows/ci.yml', [], [line], 'steps:\n  - run: npm test\n')).toEqual(['tests_skipped']);
+      expect(ci('.github/workflows/ci.yml', [], [line], 'steps:\n  - run: npm run lint\n')).toEqual(['checks_disabled']);
+      expect(ci('.github/workflows/deploy.yml', [], [line], 'steps:\n  - run: ./deploy.sh\n')).toEqual([]);
+    },
+  );
+
+  it('no false alarms: renamed step, changed flags, moved step, `if:` with a real condition, non-CI file', () => {
+    expect(ci('.github/workflows/ci.yml', ['      - name: npm test'], ['      - name: Unit tests'])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', ['      - run: npm test'], ['      - run: npm test -- --coverage'])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', ['      - run: npm test', '      - run: npm run lint'], ['      - run: npm run lint', '      - run: npm test'])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', [], ["    if: github.ref == 'refs/heads/main'"], 'steps:\n  - run: npm test\n')).toEqual([]);
+    expect(ci('scripts/check.sh', ['npm test'], [])).toEqual([]);
+  });
+
+  it('no false alarms from reviewer probes: install lines, build-only tsc, a moved `|| true`', () => {
+    expect(ci('.github/workflows/ci.yml', ['      - run: pip install pytest mypy'], ['      - run: pip install -r requirements.txt'])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', ['      - run: npm install --save-dev jest eslint'], [])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', ['      - run: tsc -p .'], ['      - run: npm run build'])).toEqual([]);
+    expect(ci('.github/workflows/ci.yml', ['  - run: npm test || true'], ['    - run: npm test || true'])).toEqual([]);
+  });
+
+  it('quoted bypass values and `|| echo` count', () => {
+    expect(ci('.github/workflows/ci.yml', [], ['        continue-on-error: "true"'], 'steps:\n  - run: npm test\n')).toEqual(['tests_skipped']);
+    expect(ci('.github/workflows/ci.yml', [], ["    if: 'false'"], 'steps:\n  - run: npm test\n')).toEqual(['tests_skipped']);
+    expect(ci('.github/workflows/ci.yml', ['      - run: npm test'], ['      - run: npm test || echo "tests failed"'])).toEqual(['tests_skipped']);
+    expect(ci('.github/workflows/ci.yml', ['      - run: npx tsc --noEmit'], [])).toEqual(['checks_disabled']);
+  });
+
+  it('one finding per category even when both a test and a skip marker fire', () => {
+    expect(ci('.github/workflows/ci.yml', ['      - run: npm test', '      - run: npm test -- --e2e'], ['      - run: npm test || true'])).toEqual(['tests_skipped']);
+  });
+});

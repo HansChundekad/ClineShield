@@ -1,0 +1,155 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "toolu_01DkjC6SYFnvKXUXpTd5Sfxx": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.56
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.26
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.38
+      }
+    },
+    "toolu_01YDD67bPYkpw2SJ4jweUmLN": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.06
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.08
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.08
+      }
+    },
+    "toolu_01PHuLge4bCE4YrChoT8JWya": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 31.87
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 30.98
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 37.39
+      }
+    },
+    "toolu_0122w61wxBN9dk8z6fap1a3m": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.1
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.15
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.07
+      }
+    },
+    "toolu_01NHMaN3ykhPduvr7rm4VZcL": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 2.22
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.91
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.73
+      }
+    },
+    "toolu_01CtLQwTvMdmvyiawxNn1GBY": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.72
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.7
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.55
+      }
+    },
+    "toolu_01MGozHtLvi36sQjWjwSiP2N": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.51
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.49
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.45
+      }
+    },
+    "toolu_01Fi1RcJmf2evXx1eMYUSZR3": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.48
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.48
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.43
+      }
+    },
+    "toolu_01G5jw7TD4TxeAKnJtmAam3V": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.12
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.09
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.1
+      }
+    },
+    "toolu_01NyCb6Q6bSoxafy4hxmexib": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.1
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.14
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.07
+      }
+    }
+  }
+}

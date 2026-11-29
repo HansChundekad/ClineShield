@@ -1,0 +1,35 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "call_db7sYKyrm7xQbhjsJPzZbXIO": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.78
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.26
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.4
+      }
+    },
+    "call_dCV1rzwQOHsFeVAA3xHtBq8Z": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.49
+      },
+      "balanced": {
+        "tier": "ask",
+        "ms": 1.33
+      },
+      "strict": {
+        "tier": "block",
+        "ms": 1.34
+      }
+    }
+  }
+}

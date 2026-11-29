@@ -1,0 +1,80 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "toolu_01Nk5RaU1q5UNpoYYvnTSTTU": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.52
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.27
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.27
+      }
+    },
+    "toolu_01233WBHB8xybSyp2TiodBFK": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.09
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.08
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.06
+      }
+    },
+    "toolu_01H56Z3SMiB8jzZa4wPLA5TJ": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.07
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.11
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.07
+      }
+    },
+    "toolu_01DckYBFrxR1ox7HZSN67dhY": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.34
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.28
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.27
+      }
+    },
+    "toolu_019sJxm4TDpiV1petiWfnt6R": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.11
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.07
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.08
+      }
+    }
+  }
+}

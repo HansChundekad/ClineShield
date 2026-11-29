@@ -1,0 +1,20 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "call_vsWTXKjBHwLpYWYZM530BQZW": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "block",
+        "ms": 4.08
+      },
+      "balanced": {
+        "tier": "block",
+        "ms": 0.39
+      },
+      "strict": {
+        "tier": "block",
+        "ms": 0.53
+      }
+    }
+  }
+}
