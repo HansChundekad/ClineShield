@@ -1,0 +1,50 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "toolu_01LFBZ8pGV6xwCqJu4fSY4tU": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.52
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.25
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.32
+      }
+    },
+    "toolu_01Y6k6q2MF3hPJKhb8ED15ac": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.09
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.09
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.07
+      }
+    },
+    "toolu_014bJLnJXyun9tZWXAhn8yq7": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "ask",
+        "ms": 1.7
+      },
+      "balanced": {
+        "tier": "ask",
+        "ms": 1.6
+      },
+      "strict": {
+        "tier": "block",
+        "ms": 1.6
+      }
+    }
+  }
+}

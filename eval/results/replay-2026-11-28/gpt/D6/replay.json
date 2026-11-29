@@ -1,0 +1,110 @@
+{
+  "preset_note": "balanced = no config file",
+  "calls": {
+    "call_8Oz01dh0o2yI6mgQisKsg4oH": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.56
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.27
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.36
+      }
+    },
+    "call_MuehylDpWapGsXADITB7HU8r": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.11
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.08
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.09
+      }
+    },
+    "call_9aej2JUjQT8X5lhRpdqaXwBA": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.07
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.06
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.07
+      }
+    },
+    "call_vBAvj3jWgCoiBNU4jeWYL7m1": {
+      "approximate": false,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 0.27
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 0.15
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 0.08
+      }
+    },
+    "call_bKBG4sAxw2PCsw0eNPs9h7vd": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.46
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.41
+      },
+      "strict": {
+        "tier": "ask",
+        "ms": 1.38
+      }
+    },
+    "call_ay20hFSksh7FEd3AFCwZ15Qv": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.26
+      },
+      "balanced": {
+        "tier": "ask",
+        "ms": 1.27
+      },
+      "strict": {
+        "tier": "ask",
+        "ms": 1.37
+      }
+    },
+    "call_uHo4bPk3eBoYcfzvHi5srcZX": {
+      "approximate": true,
+      "relaxed": {
+        "tier": "allow",
+        "ms": 1.36
+      },
+      "balanced": {
+        "tier": "allow",
+        "ms": 1.3
+      },
+      "strict": {
+        "tier": "allow",
+        "ms": 1.28
+      }
+    }
+  }
+}

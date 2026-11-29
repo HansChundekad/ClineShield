@@ -21,6 +21,20 @@ export function rewriteShare(c: FileChange): number | undefined {
   return total > MIN_PATCH_LINES_FOR_PERCENT ? changed / total : undefined;
 }
 
+const SMALL_FILE_MIN_LINES = 5;
+const SMALL_FILE_MIN_REMOVED = 5;
+
+/**
+ * Files of 5–19 lines (owner 2026-11-28): share of lines removed, only when ≥ 5 lines go. Scores at most the
+ * lower band in sizeCheck and never feeds uncommitted_lost (rewriting a small file Cline just made is common).
+ */
+export function smallFileRewrite(c: FileChange): number | undefined {
+  if (c.kind !== 'update' || c.original === undefined || !c.matched || c.originalLineCount === undefined) return undefined;
+  const n = c.originalLineCount;
+  if (n < SMALL_FILE_MIN_LINES || n >= MIN_FILE_LINES || c.removed.length < SMALL_FILE_MIN_REMOVED) return undefined;
+  return Math.min(1, c.removed.length / n);
+}
+
 export const sizeCheck: Check = {
   name: 'size',
   kind: 'signal',
@@ -31,6 +45,11 @@ export const sizeCheck: Check = {
     if (share !== undefined && share >= 0.4) {
       const pct = Math.floor(share * 100);
       out.push({ category: 'rewrite_share', weight: share >= 0.75 ? 1 : 0.5, detail: `${pct}% of the file rewritten`, counts: { structuralChangePercent: pct } });
+    }
+    const small = share === undefined ? smallFileRewrite(c) : undefined;
+    if (small !== undefined && small >= 0.75) {
+      const pct = Math.floor(small * 100);
+      out.push({ category: 'rewrite_share', weight: 0.5, detail: `${pct}% of a ${c.originalLineCount}-line file rewritten`, counts: { structuralChangePercent: pct } });
     }
     const r = c.removed.length;
     if (r > 100) out.push({ category: 'lines_removed', weight: r > 300 ? 1 : 0.5, detail: `${r} lines removed` });
