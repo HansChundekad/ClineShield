@@ -28,10 +28,19 @@
 **1. The plugin** does the guarding:
 
 ```sh
-cline plugin install https://github.com/HansChundekad/ClineShield
+cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1
 ```
 
 It works with zero configuration (the `balanced` preset). Your next Cline session is guarded.
+
+**Updating:** Cline doesn't update plugins by itself. Remove the old copy, then install the new release tag:
+
+```sh
+cline plugin uninstall clineshield-cline-plugin
+cline plugin install https://github.com/HansChundekad/ClineShield@vX.Y.Z
+```
+
+`--force` won't upgrade: it only replaces an install of the same tag, so a new tag would sit next to the old one.
 
 **2. The VS Code extension** is optional, but highly recommended. A live sidebar shows what's waiting on you, every
 allow / ask / block as it happens, and a map of every file Cline touched. If the plugin isn't installed yet, the

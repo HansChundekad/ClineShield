@@ -22,7 +22,7 @@ An **optional VS Code extension** reads that log and shows live dashboards (side
 
 - **Runs in:** Cline CLI, Cline SDK, Kanban. **Not:** Cline inside VS Code/JetBrains (no plugin support there yet),
   Cline Desktop (plugin hooks don't fire, [cline#14593](https://github.com/cline/cline/issues/14593)).
-- **Install:** `cline plugin install https://github.com/HansChundekad/ClineShield`. Works with zero config.
+- **Install:** `cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1` (pinned to the release tag; to update, `cline plugin uninstall clineshield-cline-plugin`, then install the new tag). Works with zero config.
 
 ```
 Cline agent loop

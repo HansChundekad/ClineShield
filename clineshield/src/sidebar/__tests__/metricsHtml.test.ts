@@ -30,6 +30,11 @@ describe('metrics.html', () => {
     expect(html).not.toMatch(/\sstyle="/);
   });
 
+  it('shows the install command the extension sends, not a hard-coded copy', () => {
+    expect(html).not.toContain('plugin install');
+    expect(html).toContain('state.installCommand');
+  });
+
   it('has no em dashes in UI copy', () => {
     expect(html).not.toContain('—');
   });

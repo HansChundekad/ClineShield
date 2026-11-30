@@ -10,7 +10,7 @@ what it decided, as it happens.
 > Install it with:
 >
 > ```sh
-> cline plugin install https://github.com/HansChundekad/ClineShield
+> cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1
 > ```
 >
 > The plugin runs in the Cline CLI, SDK and Kanban, not in Cline inside VS Code. Details in the

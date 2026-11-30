@@ -159,7 +159,6 @@
   const vscode = acquireVsCodeApi();
   const app = document.getElementById('app');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const INSTALL = 'cline plugin install https://github.com/HansChundekad/ClineShield';
 
   let state = null;
   const expanded = new Set();
@@ -310,7 +309,7 @@
         h('div', { class: 'hero-ico' }, icon('i-shield')),
         h('h3', {}, 'Install the ClineShield plugin'),
         h('p', {}, 'Cline needs it to check edits and commands.'),
-        h('div', { class: 'cmd' }, h('code', { title: INSTALL }, INSTALL),
+        h('div', { class: 'cmd' }, h('code', { title: state.installCommand }, state.installCommand),
           h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Copy install command', title: 'Copy', onclick: () => send('copyInstall') }, icon('i-copy'))));
     }
     return h('div', { class: 'hero' },

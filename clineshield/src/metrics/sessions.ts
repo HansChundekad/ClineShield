@@ -5,8 +5,7 @@ import type { MetricsEvent } from '../types/metrics';
  *
  * The dashboards show every session that started since the extension activated:
  * any session id whose `session-start` marker has a timestamp >= activation time,
- * plus the extension's own session id (used by "Generate Test Metrics" and
- * `llm-analysis` events). Parallel Cline sessions (CLI + Kanban) are merged.
+ * plus the extension's own session id. Parallel Cline sessions (CLI + Kanban) are merged.
  * Pure functions: no I/O, no vscode import, safe on unknown event types.
  */
 
