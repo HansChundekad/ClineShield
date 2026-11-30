@@ -15,10 +15,8 @@
   <a href="https://github.com/HansChundekad/ClineShield/actions/workflows/ci.yml"><img src="https://github.com/HansChundekad/ClineShield/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Cline%20CLI-3.0.74%2B-555" alt="Cline CLI 3.0.74+">
-  <!-- RELEASE DAY: uncomment once the extension is live on both registries.
-  <a href="https://marketplace.visualstudio.com/items?itemName=clineshield.clineshield"><img src="https://img.shields.io/visual-studio-marketplace/v/clineshield.clineshield?label=VS%20Code%20Marketplace" alt="VS Code Marketplace"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=clineshield.clineshield"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-install-007ACC" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/clineshield/clineshield"><img src="https://img.shields.io/open-vsx/v/clineshield/clineshield?label=Open%20VSX" alt="Open VSX"></a>
-  -->
 </p>
 
 <!-- DEMO VIDEO PLACEHOLDER: replace this comment with a linked thumbnail, e.g.
