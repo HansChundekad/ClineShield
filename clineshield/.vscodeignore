@@ -7,7 +7,8 @@ scripts/**
 .cline-shield/**
 **/*.map
 **/*.ts
-!dist/**
+# Only the bundle: a re-include beats any exclude in vsce, so !dist/** would ship a stray .map.
+!dist/extension.js
 !images/**
 jest.config.*
 tsconfig.json

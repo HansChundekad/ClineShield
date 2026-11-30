@@ -13,6 +13,15 @@ import { CONFIG_FILE } from '../plugin/config/store';
 
 export const PLUGIN_PACKAGE_NAME = 'clineshield-cline-plugin';
 
+/**
+ * The plugin install command, pinned to this extension's release tag. Cline
+ * copies a git install once and never updates it, so an unpinned URL would
+ * install whatever main is that day.
+ */
+export function installCommand(version: string): string {
+  return `cline plugin install https://github.com/HansChundekad/ClineShield@v${version}`;
+}
+
 export const CONFIG_TEMPLATE = `# ClineShield config. Only this file is read; a .cline-shield.yml inside a repo is ignored.
 # Changes apply on the next Cline action. Every setting is listed below.
 # To use an example, remove the "# " at the start of its lines.

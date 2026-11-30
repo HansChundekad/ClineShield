@@ -2,8 +2,14 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { CONFIG_TEMPLATE, createConfigFromTemplate, isPluginInstalled } from '../setup';
+import { CONFIG_TEMPLATE, createConfigFromTemplate, installCommand, isPluginInstalled } from '../setup';
 import { CONFIG_KEYS, validateConfig } from '../../plugin/config/schema';
+
+describe('installCommand', () => {
+  it('pins the git install to the release tag for this version', () => {
+    expect(installCommand('2.0.1')).toBe('cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1');
+  });
+});
 
 describe('isPluginInstalled', () => {
   let home: string;

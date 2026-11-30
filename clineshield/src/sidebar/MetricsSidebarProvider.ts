@@ -18,7 +18,7 @@ import { ANSWERS_FILE, readAnswers } from '../plugin/answers';
 import type { ActionItem, Dashboard } from './dashboard';
 import { readConfigSummary } from '../config/configView';
 import type { ConfigSummary } from '../config/configView';
-import { createConfigFromTemplate, isPluginInstalled, pluginWatchTargets } from '../config/setup';
+import { createConfigFromTemplate, installCommand, isPluginInstalled, pluginWatchTargets } from '../config/setup';
 import { createInstallWatch } from '../config/installWatch';
 import type { InstallWatch } from '../config/installWatch';
 import { CONFIG_FILE } from '../plugin/config/store';
@@ -27,7 +27,6 @@ import { createExplainer } from '../extension/riskAnalysis/explain';
 import type { GeminiResult } from '../extension/riskAnalysis/llmAnalyzer';
 
 export const GEMINI_KEY_SECRET = 'clineshield.geminiApiKey';
-const INSTALL_COMMAND = 'cline plugin install https://github.com/HansChundekad/ClineShield';
 const HELP_URL = 'https://github.com/HansChundekad/ClineShield#configuration';
 const REFRESH_DEBOUNCE_MS = 50;
 
@@ -40,6 +39,8 @@ export interface SidebarOptions {
   sessionId: string;
   activationTime: number;
   homeDir: string;
+  /** The extension's package.json version; pins the install command to its tag. */
+  version: string;
   secrets: vscode.SecretStorage;
   configStore: ConfigStore;
   onWaitingCount: (n: number) => void;
@@ -149,8 +150,8 @@ export class MetricsSidebarProvider implements vscode.WebviewViewProvider, vscod
       this.getKey().then(Boolean),
     ]);
     const pluginInstalled = dashboard.hasEvents || this.installWatch.found;
-    const message: { type: 'update'; dashboard: Dashboard; config: ConfigSummary; hasKey: boolean; pluginInstalled: boolean; explanations: Record<string, Explanation> } =
-      { type: 'update', dashboard, config, hasKey, pluginInstalled, explanations: { ...this.explanations } };
+    const message: { type: 'update'; dashboard: Dashboard; config: ConfigSummary; hasKey: boolean; pluginInstalled: boolean; installCommand: string; explanations: Record<string, Explanation> } =
+      { type: 'update', dashboard, config, hasKey, pluginInstalled, installCommand: installCommand(this.opts.version), explanations: { ...this.explanations } };
     void this.view?.webview.postMessage(message);
   }
 
@@ -190,7 +191,7 @@ export class MetricsSidebarProvider implements vscode.WebviewViewProvider, vscod
       }
       case 'help': await vscode.env.openExternal(vscode.Uri.parse(HELP_URL)); return;
       case 'copyInstall':
-        await vscode.env.clipboard.writeText(INSTALL_COMMAND);
+        await vscode.env.clipboard.writeText(installCommand(this.opts.version));
         void vscode.window.showInformationMessage('ClineShield: install command copied.');
         return;
       default: return;

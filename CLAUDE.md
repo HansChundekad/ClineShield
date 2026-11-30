@@ -58,7 +58,7 @@ clineshield/
 └── src/
     ├── plugin/                   // the Cline plugin: index.ts, rubric/, patch/, config/, visibility/, sidecar.ts
     ├── types/metrics.ts          // metrics.json schema (source of truth)
-    ├── metrics/                  // reader, writer (appendEvent), sessions, metricsRoot, testEvents
+    ├── metrics/                  // reader, writer (appendEvent), sessions, metricsRoot, tempSweep
     ├── extension.ts              // VS Code extension: activation, status bar, commands, config watcher
     ├── config/                   // configView.ts (read-only config line), setup.ts (plugin check, Create config)
     ├── sidebar/                  // dashboard.ts (pure model), MetricsSidebarProvider.ts, metrics.html

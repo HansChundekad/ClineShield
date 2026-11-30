@@ -8,9 +8,9 @@ import { ConfigStore, CONFIG_FILE } from './plugin/config/store';
 
 /**
  * ClineShield VS Code extension: an optional dashboard over the plugin's
- * .cline-shield/metrics.json. Read-only toward the log (except the dev
- * command "Generate Test Metrics") and toward ~/.cline-shield.yml (except
- * "Create config", which only creates a missing file after confirmation).
+ * .cline-shield/metrics.json. Read-only toward the log, and toward
+ * ~/.cline-shield.yml except "Create config", which only creates a missing
+ * file after confirmation.
  *
  * Sessions (Decision 7): dashboards show every session whose session-start is
  * at or after activation, plus this extension's own id (kept in memory only).
@@ -39,6 +39,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const sidebar = new MetricsSidebarProvider({
     extensionUri: context.extensionUri, metricsRoot, workspaceRoot, sessionId, activationTime, homeDir,
+    version: String(context.extension.packageJSON.version),
     secrets: context.secrets, configStore: new ConfigStore({ homeDir }), onWaitingCount: setWaiting,
   });
   context.subscriptions.push(vscode.window.registerWebviewViewProvider(MetricsSidebarProvider.viewType, sidebar), sidebar);

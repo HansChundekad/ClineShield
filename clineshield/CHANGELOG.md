@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.1
+
+- **Better at spotting two risky edits.** Removing, commenting out or skipping a test step in a CI file now asks
+  you first, and so does rewriting most of a small (5 to 19 line) file. Nothing else in the scoring changed.
+- **The install command is pinned to a release:** `cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1`. The sidebar's Copy button
+  always gives the tag that matches this extension.
+- **Updating the plugin:** Cline doesn't update plugins by itself. Remove the old copy, then install the new tag:
+
+  ```sh
+  cline plugin uninstall clineshield-cline-plugin
+  cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1
+  ```
+
+  (`--force` doesn't do this: it only replaces an install of the same tag.) This extension updates on its own.
+
 ## 2.0.0
 
 ClineShield 2.0 is a rewrite. The guarding moved into a **Cline plugin**

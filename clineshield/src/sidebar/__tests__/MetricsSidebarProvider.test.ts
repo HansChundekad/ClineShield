@@ -23,7 +23,7 @@ describe('MetricsSidebarProvider', () => {
     provider = new MetricsSidebarProvider({
       extensionUri: mock.Uri.file(root) as never,
       metricsRoot: root, workspaceRoot: root, sessionId: 'ext', activationTime: Date.now(),
-      homeDir: root,
+      homeDir: root, version: '9.8.7',
       secrets: { get: async () => undefined } as never,
       configStore: new ConfigStore({ homeDir: root }),
       onWaitingCount: () => { waitingCalls++; },
@@ -68,6 +68,18 @@ describe('MetricsSidebarProvider', () => {
     } finally {
       process.off('unhandledRejection', unhandled);
     }
+  });
+
+  it('sends and copies the install command pinned to the extension version', async () => {
+    const view = mock.fakeView();
+    await provider.resolveWebviewView(view as never);
+    view.send({ type: 'ready' });
+    await flush();
+    const update = view.posted.find(m => (m as { type: string }).type === 'update') as { installCommand: string };
+    expect(update.installCommand).toBe('cline plugin install https://github.com/HansChundekad/ClineShield@v9.8.7');
+    view.send({ type: 'copyInstall' });
+    await flush();
+    expect(mock.env.clipboard.writeText).toHaveBeenCalledWith('cline plugin install https://github.com/HansChundekad/ClineShield@v9.8.7');
   });
 
   it('resolving the view twice keeps one listener per view', async () => {

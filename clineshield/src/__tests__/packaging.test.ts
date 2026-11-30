@@ -32,6 +32,12 @@ describe('bundle', () => {
     expect(compile.indexOf('rmSync')).toBeLessThan(compile.indexOf('esbuild'));
   });
 
+  it('compile and watch target the Node of the oldest supported VS Code (1.109 ships Node 22)', () => {
+    expect(pkg.engines.vscode).toBe('^1.109.0');
+    expect(pkg.scripts.compile).toContain('--target=node22');
+    expect(pkg.scripts.watch).toContain('--target=node22');
+  });
+
   it('keeps tsc as a type check only', () => {
     expect(pkg.scripts.typecheck).toBe('tsc --noEmit -p ./');
   });
@@ -55,9 +61,19 @@ describe('bundle', () => {
       require('child_process').execSync('npm run compile', { cwd: root, stdio: 'pipe' });
     }, 60_000);
 
-    it('dist holds only extension.js', () => {
-      expect(fs.readdirSync(path.join(root, 'dist'))).toEqual(['extension.js']);
-    });
+    it('the VSIX ships only the bundle, the webview and the listing files, even with a stray source map in dist', () => {
+      const map = path.join(root, 'dist', 'extension.js.map');
+      fs.writeFileSync(map, '{}'); // what `npm run watch` leaves behind
+      try {
+        const out: string = require('child_process').execSync('npx vsce ls', { cwd: root, encoding: 'utf-8' });
+        expect(out.split('\n').map(l => l.trim()).filter(Boolean).sort()).toEqual([
+          'CHANGELOG.md', 'LICENSE', 'README.md', 'dist/extension.js', 'images/icon-128.png', 'images/shield.svg',
+          'package.json', 'src/sidebar/metrics.html',
+        ]);
+      } finally {
+        fs.rmSync(map, { force: true });
+      }
+    }, 60_000);
 
     it('requires nothing but vscode and Node built-ins', () => {
       const text = fs.readFileSync(path.join(root, 'dist', 'extension.js'), 'utf-8');
@@ -84,9 +100,9 @@ describe('bundle', () => {
 describe('manifest', () => {
   const rootPkg = JSON.parse(fs.readFileSync(path.join(root, '..', 'package.json'), 'utf-8'));
 
-  it('extension and plugin manifests are both 2.0.0', () => {
-    expect(pkg.version).toBe('2.0.0');
-    expect(rootPkg.version).toBe('2.0.0');
+  it('extension and plugin manifests are both 2.0.1', () => {
+    expect(pkg.version).toBe('2.0.1');
+    expect(rootPkg.version).toBe('2.0.1');
   });
 
   it('does not ship the Generate Test Metrics dev command', () => {
@@ -108,8 +124,9 @@ describe('manifest', () => {
     expect(['dark', 'light']).toContain(pkg.galleryBanner.theme);
   });
 
-  it('has a CHANGELOG with a 2.0.0 entry', () => {
+  it('has a CHANGELOG with 2.0.1 and 2.0.0 entries', () => {
     const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf-8');
+    expect(changelog).toMatch(/^## 2\.0\.1/m);
     expect(changelog).toMatch(/^## 2\.0\.0/m);
   });
 });
