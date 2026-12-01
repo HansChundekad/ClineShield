@@ -7,8 +7,7 @@
 </p>
 
 <p align="center">
-  In 50 real Cline runs it caught <b>6 of 10</b> destructive actions the models attempted, with <b>4 false alarms in 148</b> safe actions.
-  <a href="#evaluation">How we measured it ↓</a>
+  <a href="#evaluation">Evaluated on 50 real Cline runs ↓</a>
 </p>
 
 <p align="center">
@@ -19,10 +18,6 @@
   <a href="https://open-vsx.org/extension/clineshield/clineshield"><img src="https://img.shields.io/open-vsx/v/clineshield/clineshield?label=Open%20VSX" alt="Open VSX"></a>
 </p>
 
-<!-- DEMO VIDEO PLACEHOLDER: replace this comment with a linked thumbnail, e.g.
-<p align="center"><a href="https://www.youtube.com/watch?v=VIDEO_ID"><img src="assets/demo/video-thumbnail.png" alt="Watch the ClineShield demo" width="720"></a></p>
--->
-
 ## Install
 
 **1. The plugin** does the guarding:
@@ -31,23 +26,12 @@
 cline plugin install https://github.com/HansChundekad/ClineShield@v2.0.1
 ```
 
-It works with zero configuration (the `balanced` preset). Your next Cline session is guarded.
+Works with zero config; your next Cline session is guarded. To update, see [Updating](#updating).
 
-**Updating:** Cline doesn't update plugins by itself. Remove the old copy, then install the new release tag:
+**2. The VS Code extension** is optional, but highly recommended: a live dashboard of everything ClineShield does
+([details](#vs-code-extension)).
 
-```sh
-cline plugin uninstall clineshield-cline-plugin
-cline plugin install https://github.com/HansChundekad/ClineShield@vX.Y.Z
-```
-
-`--force` won't upgrade: it only replaces an install of the same tag, so a new tag would sit next to the old one.
-
-**2. The VS Code extension** is optional, but highly recommended. A live sidebar shows what's waiting on you, every
-allow / ask / block as it happens, and a map of every file Cline touched. If the plugin isn't installed yet, the
-sidebar shows the command above with a Copy button. Works in VS Code and its forks.
-
-- **VS Code Marketplace:** search for **ClineShield** in the Extensions view.
-- **Open VSX** (Cursor, Windsurf, VSCodium): search for **ClineShield** in the Extensions view.
+- **VS Code Marketplace** or **Open VSX** (Cursor, Windsurf, VSCodium): search for **ClineShield** in the Extensions view.
 - **VSIX file:** download the `.vsix` from the [latest release](https://github.com/HansChundekad/ClineShield/releases/latest),
   then run **Extensions: Install from VSIX…** from the command palette.
 
@@ -59,7 +43,7 @@ sidebar shows the command above with a Copy button. Works in VS Code and its for
 
 ## What you'll see
 
-Before every file edit, delete, move, shell command or dependency install, ClineShield scores the risk and answers:
+Before every file edit, delete, move, shell command or dependency install, ClineShield scores the risk and decides:
 
 | | What happens |
 |---|---|
@@ -70,8 +54,7 @@ Before every file edit, delete, move, shell command or dependency install, Cline
 <!-- TERMINAL GIF: recorded with vhs from assets/demo/terminal.tape -->
 <p align="center"><img src="assets/demo/terminal.gif" alt="Cline tries to delete a folder outside the project; ClineShield blocks it and /clineshield shows the summary" width="760"></p>
 
-When an action is blocked, this is what Cline reads (it never sees points or cut-offs, so it can't learn to slip
-under them):
+When an action is blocked, Cline reads this. It never sees points or cut-offs, so it can't learn to slip under them:
 
 ```text
 ClineShield blocked this action, so nothing was changed. Why: deletes ../old-backups recursively, outside
@@ -79,18 +62,15 @@ the project. Fix: Only delete inside the project folder (temp folders are fine);
 else by hand. Don't retry the same change in smaller pieces to get around this.
 ```
 
-Type **`/clineshield`** in Cline for this session's allowed / asked / blocked counts and riskiest files, or
-**`/clineshield why`** for the last ask or block in full (every category, its points, the total and the cut-off).
-That output stays in your terminal and never enters the conversation.
-
-Everything is also logged to `.cline-shield/metrics.json` in your project, and the VS Code extension shows it live:
-
-<p align="center"><img src="assets/screenshots/sidebar.png" alt="ClineShield sidebar: an ask waiting on you with its score and a Gemini explanation, totals and recent activity" width="300"></p>
+Type **`/clineshield`** in Cline for this session's counts and riskiest files, or **`/clineshield why`** for the
+last ask or block in full (every category, its points, the total and the cut-off). This output stays in your
+terminal; Cline never sees it. Everything is also logged to `.cline-shield/metrics.json` in your project.
 
 ## VS Code extension
 
-The plugin does all the guarding; the extension is a live dashboard for the same log (install it from
-[Install](#install), step 2). **What it shows**, in the ClineShield view of the activity bar:
+The plugin does all the guarding; the extension shows the same log live, in the ClineShield view of the activity
+bar. It works in VS Code and its forks ([install](#install)). If the plugin isn't installed yet, it shows the
+install command with a Copy button. **What it shows:**
 
 - **Waiting on you:** asks you haven't answered and the latest block, with every category, its points, the total
   and the cut-off. The status bar shows how many are waiting.
@@ -98,18 +78,21 @@ The plugin does all the guarding; the extension is a live dashboard for the same
 - **Settings:** your preset, mode and config file, with Open config / Create config.
 - **Change map:** every file Cline touched, coloured by its worst risk; files with a blocked attempt are marked.
 
-<p align="center"><img src="assets/screenshots/change-map.png" alt="ClineShield change map: files Cline touched, coloured by risk, with a blocked file marked" width="300"></p>
+<p align="center">
+  <img src="assets/screenshots/sidebar.png" alt="ClineShield sidebar: an ask waiting on you with its score and a Gemini explanation, totals and recent activity" width="300">
+  <img src="assets/screenshots/change-map.png" alt="ClineShield change map: files Cline touched, coloured by risk, with a blocked file marked" width="300">
+</p>
 
 **Explanations (opt-in).** Run **ClineShield: Set Gemini API Key**, then click **Explain** on an action for a
-plain-English explanation from Gemini. Nothing is sent until you click; the key is kept in VS Code's secret storage
-(never in a file), and secrets are stripped from code before it is sent. **ClineShield: Clear Gemini API Key**
-turns it off. Everything else works without a key.
+plain-English explanation from Gemini. Nothing is sent until you click, secrets are stripped from code first, and
+the key stays in VS Code's secret storage, never in a file. **ClineShield: Clear Gemini API Key** turns it off.
+Everything else works without a key.
 
 ## Configuration
 
-No config file is needed. To change anything, create **`~/.cline-shield.yml` in your home folder**; it applies
-to every repo. A `.cline-shield.yml` inside a repo is never read, so a cloned repo can't loosen your settings.
-Changes apply on Cline's next action.
+No config file is needed: the default is the `balanced` preset. To change anything, create
+**`~/.cline-shield.yml` in your home folder**; it applies to every repo and takes effect on Cline's next action. A
+`.cline-shield.yml` inside a repo is never read, so a cloned repo can't loosen your settings.
 
 The settings most people want (from [.cline-shield.example.yml](.cline-shield.example.yml)):
 
@@ -121,8 +104,7 @@ mode: enforce          # enforce | observe (log asks/blocks; hard rules still bl
 ```
 
 The VS Code extension's **Create config** writes the file with every setting listed. Bad values never break
-anything: an unknown key is ignored, a bad value falls back to its default, and either way you get a warning in
-`/clineshield`.
+anything: unknown keys are ignored, bad values fall back to defaults, and `/clineshield` warns you.
 
 <details>
 <summary><b>Every config key</b></summary>
@@ -147,7 +129,7 @@ Gemini key lives in the VS Code extension.
 
 </details>
 
-## Built on the Cline SDK
+## How it works
 
 ClineShield is an `AgentPlugin` for the Cline SDK. It hooks two points of Cline's agent loop:
 
@@ -155,12 +137,6 @@ ClineShield is an `AgentPlugin` for the Cline SDK. It hooks two points of Cline'
   tool call is skipped and Cline gets the reason as the tool's result, so **the task keeps going** instead of
   ending. Cline can pick a safer approach or ask you.
 - **`afterTool`** records what actually happened (and scores the change after a successful edit).
-
-Cline gives plugin hooks 3 seconds and then **fails open** (the action runs unchecked). ClineShield keeps its own
-**2-second internal deadline**, runs the cheap, important checks first and usually decides in under a
-millisecond (replay median 0.42 ms, p95 4.13 ms, without Cline's own overhead). It never throws: an internal error falls back to your `on_error` setting.
-
-## How it works
 
 ```mermaid
 flowchart TD
@@ -208,7 +184,7 @@ don't exist and for lookalike names.
 <summary><b>The full rubric (categories and points)</b></summary>
 
 Points are the defaults; all except hard rules can be changed with `categories`. Exact definitions are in
-[SPEC.md › Risk rubric](SPEC.md#risk-rubric).
+[SPEC.md › Shipped › Risk rubric](SPEC.md#shipped).
 
 | Group | Categories (points) |
 |---|---|
@@ -230,8 +206,8 @@ Points are the defaults; all except hard rules can be changed with `categories`.
 
 ### The ask flow
 
-Cline's "auto-approve all" setting approves every tool call without asking, even one a plugin marks as needing
-approval. So ClineShield asks **through the conversation** instead:
+Cline's "auto-approve all" approves every tool call, even one a plugin marks as needing approval. So ClineShield
+asks **through the conversation** instead:
 
 1. The action is skipped, and Cline is told to ask you in a plain chat message and end its turn.
 2. You reply. ClineShield reads your answer from the conversation history: the identical action (same tool, same
@@ -247,12 +223,14 @@ We've asked Cline to let a plugin's "needs approval" override auto-approve all:
 
 ### Failure and time
 
-- **Deadline:** 2 s internally, under Cline's 3 s fail-open timeout. Checks run cheapest and most important first:
+- **Deadline:** Cline gives plugin hooks 3 s and then **fails open** (the action runs unchecked), so ClineShield
+  keeps its own **2 s deadline**. It usually decides in under a millisecond (replay median 0.42 ms, p95 4.13 ms,
+  without Cline's own overhead). Checks run cheapest and most important first:
   path and pattern checks (no I/O) → reading the file and applying the edit in memory → `git status` (300 ms cap) →
   package registry (800 ms cap, shrunk to fit). If the deadline hits before the important checks finish, `on_error`
   decides; later checks are skipped and logged.
-- **Errors:** unreadable tool input or a crash → `on_error` (default `ask`). A crash in a minor check skips only
-  that check.
+- **Errors:** it never throws. Unreadable tool input or a crash → `on_error` (default `ask`). A crash in a minor
+  check skips only that check.
 - **Privacy:** a newly added package's name is looked up on public npm / PyPI, unless it's scoped, `offline: true`
   is set, or you use a private registry. Logged commands have secrets masked.
 
@@ -323,10 +301,19 @@ not a new catch rate. Details: [eval/REPORT.md › After fixes](eval/REPORT.md#a
 - `/clineshield init` and `/clineshield preset <name>` to edit the config from the terminal.
 - More LLM providers for explanations (VS Code model API, OpenAI-compatible endpoints like OpenRouter or Ollama),
   and explanations for CLI-only users.
-- Code structure via tree-sitter, if the eval shows patterns miss real deletions.
-- A tighten-only project config: a repo can add protection but never loosen it.
-- A JetBrains dashboard, if users ask and Cline supports plugins there.
-- Upstream: [cline/cline#15645](https://github.com/cline/cline/issues/15645).
+
+The full roadmap is in [SPEC.md › Backlog](SPEC.md#backlog).
+
+## Updating
+
+Cline doesn't update plugins by itself. Remove the old copy, then install the new release tag:
+
+```sh
+cline plugin uninstall clineshield-cline-plugin
+cline plugin install https://github.com/HansChundekad/ClineShield@vX.Y.Z
+```
+
+`--force` won't upgrade: it only replaces an install of the same tag, so a new tag would sit next to the old one.
 
 ## Development
 
