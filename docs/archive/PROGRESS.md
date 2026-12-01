@@ -1,7 +1,7 @@
 # ClineShield 1.x Build Log (frozen)
 
 > **Frozen 2026-10-14.** This is the history of how 1.x (VS Code extension + hook files) was built.
-> It is no longer updated. Current features, status and roadmap live in **[SPEC.md](SPEC.md)**.
+> It is no longer updated. Current features, status and roadmap live in **[SPEC.md](../../SPEC.md)**.
 
 ## Phase 0: Foundation ✅ COMPLETE
 - [x] Extension scaffold (activate, deactivate, status bar)

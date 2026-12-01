@@ -1,7 +1,7 @@
 # ClineShield — Spec & Roadmap
 
 **Source of truth** for what ClineShield does and will do. Change a feature here first; tick boxes in the same
-commit as the work. `PROGRESS.md` is the frozen 1.x build log.
+commit as the work. [`docs/archive/PROGRESS.md`](docs/archive/PROGRESS.md) is the frozen 1.x build log.
 
 **Legend:** `[x]` done and tested · `[ ]` not done · ⛔ owner approval needed before starting
 
@@ -10,6 +10,13 @@ commit as the work. `PROGRESS.md` is the frozen 1.x build log.
 2. If the work shows the spec is wrong, fix the spec in the same commit.
 3. [Open decisions](#open-decisions) are the owner's call. Don't pick silently.
 4. The `metrics.json` schema (`clineshield/src/types/metrics.ts`) is fixed; changing it is an open decision.
+
+**Status:** 2.0.1 released 2026-11-30. Future work is in the [Backlog](#backlog); finished work is under [Shipped](#shipped).
+
+**Adding work**
+- New idea → one bullet in the [Backlog](#backlog) under *Next 2.x*, *Later* or *Maybe*: what it is in a line or two, and why (or what has to be true first).
+- When the owner picks it for a release, it moves out of the Backlog into a versioned section (`## 2.x — <name>`, above Shipped) with a `[ ]` checklist; a design doc in `docs/superpowers/specs/` if it needs one.
+- When that release ships, the section moves under Shipped in a `<details>` block, checkboxes and dates kept.
 
 ---
 
@@ -34,29 +41,85 @@ Cline agent loop
 
 ---
 
-## 1.x — VS Code extension + hook files (shipped v0.1.0, being replaced)
+## Backlog
 
-- [x] No-Nuke guard: blocked TS/JS patches deleting > 3 functions or > 75 % changed (patch-relative)
-- [x] Sanity checks: prettier → eslint → tsc after edits, errors fed back to Cline, max 3 retries
-- [x] Rules-based risk score 0–100 (8 rules, `rulesEngine.ts`)
-- [x] Gemini explanation for medium/high risk edits
-- [x] `.cline-shield.yml` config, metrics log, sidebar, change map, status bar, demo tooling, 101 tests
+### Next 2.x
+- **Plugin update nudges.** Cline installs a plugin as a fixed copy and has no update command, so plugin users stay on old versions while the extension auto-updates from the stores. Never update silently; always show the command.
+  - (a) Extension: read the installed plugin's version (the install dir's `package.json`); if older than the extension, show "Update available" in the sidebar with the update command, a Copy button or a one-click run in a terminal.
+  - (b) `/clineshield`: a one-line "update available" notice for CLI-only users, from a rare, cached check of GitHub's latest release, inside the hook time budget, off with `offline: true`.
+  - Command: `cline plugin uninstall clineshield-cline-plugin`, then `cline plugin install https://github.com/HansChundekad/ClineShield@vX.Y.Z`. `--force` only replaces an install of the same tag (2.0.1 release check), so it can't be the update path unless a newer Cline changes that; recheck before building.
+- **Ask upstream for `cline plugin update`.** File a Cline issue: an update command would make the nudges a one-liner and fix this for every plugin.
+- **Blocks counted as mistakes.** In a one-shot run, 3 blocks in a row ended the run at the default `--retries 3` (CLI 3.0.73, see Action tiers). Find out whether it still happens and whether ClineShield can avoid it (wording, or an upstream request); "look at a fix after Ask through the conversation" was never picked up.
 
-**Why it's replaced:** current Cline runs hook files through its SDK, where a block (`cancel`) ends the whole task
-and the model never sees why ([cline#14697](https://github.com/cline/cline/issues/14697)); tool names also changed.
+### Later
+- **Post-edit checks** (the 1.x sanity checks), cut from 2.0 on 2026-11-09: code quality rather than safety, hard under the 3 s hook limit, and running a cloned repo's linters runs its code. Settle untrusted repos first.
+  - Planned scope: after an edit, run the project's checkers (configurable per file glob; default prettier → eslint → tsc for TS/JS), feed errors back through `appendContext` ("Attempt X/N"), stop after `max_retries` per task + file, write `sanity-passed` / `sanity-failed`, and feed the result into the after-edit score. Cut because it is code quality, not safety (Cline usually catches these errors when it runs the build or tests); it is the hardest remaining piece under the 3 s hook limit (background checkers, results delivered on a later hook call); and running a cloned repo's eslint/prettier config executes that repo's code, which breaks the rule that a cloned repo can't change anything. Settle how untrusted repos are handled before building it.
+- **More dependency categories**, deferred from ③ to keep it small: `dep_added` (10), `dep_unpinned` (15), `dep_downgrade` (20), `dep_low_downloads` (40, < 1,000/week, npm only).
+- **`/clineshield init` and `/clineshield preset <name>`**, so CLI users can set up config without opening the file (edit the config file; the handler gets the text after the command name, see Appendix)
+- **LLM providers beyond Gemini**, for users without a Gemini key: VS Code model API (needs Copilot), OpenAI-compatible endpoints (OpenRouter, local Ollama)
+- **LLM explanations for CLI-only users**; today only the extension explains (plugin-side, key from an env var)
+- **Test outcome from the test tool's summary line**, so hidden exit codes stop reading as unknown (Jest `Tests: 2 failed`, pytest `1 failed, 3 passed`, Go, Cargo; exact formats only) when the exit code is hidden (`npm test | tail -20`, `|| true`). Today those stay unknown (2026-11-12, after the ④ manual check)
+- **More session signals**, deferred from ④ (2026-11-11, kept basic): `manual_edit_overwritten` (35: file changed on disk since Cline last saw it, then overwritten; needs a way to ignore formatters and Cline's own writes) and `stable_file` (10: no commits in 6+ months; needs a capped, cached `git log` per file)
+- **Project config, tighten-only** (`.cline-shield.yml` in a repo): a repo can add protection but never loosen it; today only `~/.cline-shield.yml` is read (Decision 10).
+- **Publish the plugin to npm.** A versioned package instead of a git clone. Check first that `cline plugin install` takes npm package specs (the Appendix only lists git `@ref` installs); if it doesn't, it gains nothing.
+
+### Maybe
+- **Code structure via tree-sitter** (only if the eval shows patterns miss real deletions; WASM `web-tree-sitter` + ~6 grammars, ~10 MB; native bindings ruled out: need a compiler on install)
+- **Promote log-only signals to points**, when the eval shows they help
+- **JetBrains dashboard**: a separate IntelliJ Platform plugin (Kotlin) reading the same `metrics.json`; only if users ask and Cline supports plugins inside JetBrains. The guarding needs no change.
 
 ---
 
-## 2.0 — Cline plugin
+## Open decisions
 
-### Done
+| # | Question | Status |
+|---|---|---|
+| 9 | Rubric defaults: starting points and cut-offs set in Risk rubric (2026-10-15) | open: first eval tuning batch done 2026-11-16 (detection fixes; points and cut-offs unchanged, see Risk rubric checklist); further tuning needs more eval data |
 
-#### Plugin package & install
+**Decided**
+- **1** — Commands get a new `command-assessed` event (`command, tier, score, reasons, approved?`) added to `metrics.ts`, one per `run_commands` request; the extension learns it (2026-10-15).
+- **2** — Ask-tier outcome: new `edit-approval` event (`file, structuralChangePercent, functionsDeleted, exportsDeleted, reason, approved`). `approved: false` is written in `beforeTool` when the action is refused pending the user (incl. headless); `approved: true` in `afterTool` when it runs after their yes, so an approved action logs both. `command-assessed` `approved` works the same way.
+- **3** — Late post-edit check results: no new event type; if post-edit checks are built later, late results are logged as normal `sanity-passed` / `sanity-failed` when delivered. Post-edit checks are cut from 2.0 (2026-11-09).
+- **4** — Interim edit thresholds hard-coded in `EDIT_SIZE_THRESHOLDS`; default preset `balanced` (2026-10-15).
+- **5** — Plugin lives in `clineshield/src/plugin/`; minimal root `package.json` lists it (git install reads only the root manifest; `.ts` loads via jiti).
+- **6** — `metrics.json.lock` in `appendEvent()`: exclusive create, stale after 5 s, write without it after 1 s wait.
+- **8** — 1.x port gaps (file deletes not evaluated; pure additions scored like rewrites): closed by Risk rubric ① (deletes scored as `file_deleted`; new files never score size).
+- **7** — Dashboards show every session whose `session-start` is after extension activation, plus the extension's own id.
+- **10** — Config: only `~/.cline-shield.yml`; project files are not read (2026-10-15).
+
+---
+
+## Releasing
+
+Target: VS Code and its forks (Cursor, Windsurf, VSCodium…) first; the plugin itself needs no IDE. Decided with the owner 2026-11-10.
+
+**Release checklist** (every version; the plugin and the extension share one version number):
+1. Bump `version` in both `package.json` files and add a CHANGELOG entry; PR, CI green, merge.
+2. Tag the merge commit on main (`git tag -a vX.Y.Z -m "ClineShield X.Y.Z"`) and push the tag. This *is* the plugin release, and it must exist before step 5: the sidebar's Copy button points at `@vX.Y.Z`.
+3. `vsce package` from the tagged commit; `vsce ls` shows only the bundle, the webview and the listing files.
+4. GitHub release "ClineShield X.Y.Z" with the VSIX attached and the plugin update steps (`cline plugin uninstall clineshield-cline-plugin`, then `cline plugin install …@vX.Y.Z`; `--force` won't upgrade).
+5. Check `cline plugin install …@vX.Y.Z` in a throwaway `CLINE_DIR` installs the tagged commit.
+6. Owner uploads the VSIX to the VS Code Marketplace (publisher page → ClineShield `…` → Update) and to Open VSX. Both review the upload for a few minutes; confirm both list the new version.
+7. Dated line in that version's Shipped section, in a docs commit.
+
+---
+
+## Shipped
+
+### 2.0 — Cline plugin (2.0.0 2026-11-28 · 2.0.1 2026-11-30)
+
+<details>
+<summary><b>Plugin package & install</b></summary>
+
 - [x] `AgentPlugin` in `clineshield/src/plugin/`; root `package.json` `cline.plugins` points at it (Decision 5)
 - [x] `setup()` synchronous and fast; every hook error caught and logged, never crashes the run
 - [x] Manual (2026-11-08, CLI 3.0.73, `e7a0edd`): `cline plugin install` from git works on a clean folder; a session loads it and writes `session-start`. `cline doctor` has no plugin section, so it can't confirm an install
 
-#### Session identity & metrics writer
+</details>
+
+<details>
+<summary><b>Session identity & metrics writer</b></summary>
+
 - [x] Session id from `ctx.session.sessionId` (fallback UUID); writes the `session-start` marker
 - [x] Writes through the existing `appendEvent()`; events validated against `metrics.ts`
 - [x] Cross-process lock on `metrics.json` (Decision 6) — 4 processes × 25 events, all kept
@@ -65,7 +128,11 @@ and the model never sees why ([cline#14697](https://github.com/cline/cline/issue
   - Manual (2026-11-12, CLI 3.0.74, plugin `main` @ `6b722f6`, macOS, fresh copy of ~/clineshield-sandbox with no `.cline-shield/`), owner drove: message 1 asked (`.env`), message 2 "no, instead create hello.ts…" (answer `other`, `src/hello.ts` allowed); `.cline-shield/.gitignore` (`*`) was created and git ignored the folder. After "Restore chat and workspace" to message 2: `src/hello.ts` deleted, `.gitignore` untouched, `answers.json` byte-identical, `metrics.json`'s 5 events byte-identical plus one `session-start` from the new session the restore opens
 - Known limit: a `.cline-shield/` already committed stays tracked, and a restore still rewinds it. Fix: `git rm -r --cached .cline-shield` and commit
 
-#### Action tiers (allow · ask · block)
+</details>
+
+<details>
+<summary><b>Action tiers (allow · ask · block)</b></summary>
+
 The mechanism every rule uses. Driven by the Risk rubric.
 - [x] Allow → `edit-allowed`. Ask → `{ skip: true, reason }` telling Cline to ask the user in chat (see "Ask through the conversation"); outcome recorded as
   `edit-approval` (Decision 2). Block → `{ skip: true, reason }` → `edit-blocked`; the task continues
@@ -75,21 +142,35 @@ The mechanism every rule uses. Driven by the Risk rubric.
 - [x] Manual (2026-10-15): with Cline's auto-approve all on, the CLI approves an ask without prompting (`approved: true`, no prompt); with it off, one-shot runs show `Approve "editor" <input> [y/N]` without ClineShield's reason. Blocks always apply. Fixed by "Ask through the conversation"
 - Known limit (2026-11-08, CLI 3.0.73): in a one-shot run, 3 blocks in a row ended the run (`finishReason: aborted`, exit 0) at the default `--retries 3`; the same prompt with `--retries 10` completed. Blocks appear to count as consecutive mistakes. One run each; interactive mode not tested. Look at a fix after "Ask through the conversation"
 
-#### Risk scoring after edits
-- [x] `afterTool` scores each successful edit with `computeRiskScore()` and writes `risk-assessed` (lands with PR #18)
-- `risk-assessed` now comes from the Risk rubric (①): every file type, `reasons[]` = fired categories, `level` follows the decision (②). Sanity checks are assumed passed (post-edit checks are out of 2.0, see Later)
+</details>
 
-#### Dashboards follow plugin sessions
+<details>
+<summary><b>Risk scoring after edits</b></summary>
+
+- [x] `afterTool` scores each successful edit with `computeRiskScore()` and writes `risk-assessed` (lands with PR #18)
+- `risk-assessed` now comes from the Risk rubric (①): every file type, `reasons[]` = fired categories, `level` follows the decision (②). Sanity checks are assumed passed (post-edit checks are out of 2.0, see [Backlog](#backlog))
+
+</details>
+
+<details>
+<summary><b>Dashboards follow plugin sessions</b></summary>
+
 - [x] Sidebar, change map and status bar show every session started since VS Code opened, incl. parallel ones (Decision 7)
 - [x] Manual (2026-11-08, CLI 3.0.73, `e7a0edd`, owner confirmed by eye): one real CLI session with the sidebar open, in a standalone git repo. The sidebar showed the allowed and blocked edits and the most recent edit, and the change map showed the file
 - [x] A folder nested in a git repo shows its sessions: the extension reads and watches the git root's `.cline-shield/metrics.json`, the same `git rev-parse --show-toplevel` lookup Cline uses (unit tests in `metricsRoot.test.ts`). Manual (2026-11-08, owner confirmed by eye): with `packages/app` open in a throwaway repo, the sidebar and change map showed the allowed and blocked edits from a real CLI session
 
-#### CI
+</details>
+
+<details>
+<summary><b>CI</b></summary>
+
 - [x] GitHub Actions runs `npm ci && npm test` on every push and PR (`.github/workflows/ci.yml`)
 
-### Next
+</details>
 
-#### Risk rubric
+<details>
+<summary><b>Risk rubric</b></summary>
+
 One scoring system for **every** Cline action (edits, deletes, moves, commands), in **any language**. Each category
 that fires adds points; the capped total (0–100) picks the tier against the preset's cut-offs. **Hard rules** block
 whatever the total, also in observe mode. Edits are measured against the **real file**: in `beforeTool` the file is
@@ -225,7 +306,11 @@ name the file, e.g. "app.ts: 82% of the file rewritten"), `approved` (asked comm
   - Manual (2026-11-28, CLI 3.0.76, plugin `fix/rubric-gaps` working tree on `3cd50a8`, installed with `cline plugin install <local path>`, macOS, model claude-sonnet-5.5, disposable git repo ~/clineshield-sandbox), run by an agent through the one-shot CLI and a pseudo-terminal: edit allow (new `src/greet.ts`, `risk-assessed` 0); ask (`.env`, `secrets_file` 45), then "yes" typed into the resumed session → ran once (`approved: true`, answer `yes` in `answers.json`); block (placeholder rewrite, file unchanged); `/clineshield` and `/clineshield why` print in the terminal. `cline --id <session> "yes"` opens the TUI and drops the prompt (same code in 3.0.74, `apps/cli/src/main.ts`), so the yes is typed there. A refused tool can print Cline's `[plugin-sandbox] … not JSON-serializable` warning (also in 3.0.74); Cline retries without the value and the plugin logged correctly. No Cline change needed a fix. Sidebar (extension 2.0.0 VSIX built from `b39cfe2`, in Cursor 3.19 / VS Code 1.128, owner confirmed by eye): a repeat run with the window open (`src/farewell.ts` allow, `.env` ask → yes, `src/farewell.ts` placeholder block) showed all three in Recent, "1 allowed · 1 asked (1 approved) · 1 blocked" and the block card with its categories; the earlier runs were hidden because they started before the window opened (Decision 7)
   - Allow and block recorded 2026-11-08 (CLI 3.0.73, `e7a0edd`, one-shot runs in a disposable git repo; ask not tested). Allow: small edit (`edit-allowed`, `risk-assessed` 0), `rm -rf node_modules` (no event). Block: placeholder and added-token edits (`edit-blocked`), `rm -rf` outside the workspace (`command-assessed`, `rm_outside`); nothing changed, Cline saw the reason, no points or cut-offs reached it. Commands matched the spec: chain and `bash -c` (`chmod_broad` 30, allow), pipe into `rm -rf` outside (block), `cat > new <<EOF` (`shell_edit` 15, allow), `cat > existing <<EOF` with a placeholder (block)
 
-#### Rubric configuration
+</details>
+
+<details>
+<summary><b>Rubric configuration</b></summary>
+
 Zero config works (`balanced`). The only config file is `~/.cline-shield.yml` (Decision 10); a `.cline-shield.yml`
 inside a repo is never read, so a cloned repo can't change anything. Hard rules can't be configured. Ships with PR ①.
 
@@ -260,7 +345,11 @@ custom_rules:
   - { match: path, pattern: "billing/**", points: 40, message: "Billing code: ask first" }
 ```
 
-#### Ask through the conversation (after Risk rubric ②)
+</details>
+
+<details>
+<summary><b>Ask through the conversation (after Risk rubric ②)</b></summary>
+
 Cline's interactive auto-approve all approves a plugin's `autoApprove: false` without asking, so the ask tier silently allows (`--yolo` one-shot runs still show the `[y/N]` prompt — tested 2026-10-15).
 Approval is read from the conversation history (`rubric/approval.ts`), never from a retry alone: the same tool and input were refused with the same reason, the user's next typed reply is a plain yes, and that yes is unused. Only the user's own agent can be approved; subagents and teammates stay refused. `ask_question` answers don't count. One-shot runs end refused; the user replies through `cline --id <session>`.
 - [x] Ask = skip with a reason telling Cline to ask the user in chat; after the user agrees, the identical action is allowed once
@@ -269,7 +358,11 @@ Approval is read from the conversation history (`rubric/approval.ts`), never fro
   - Owner decision (2026-11-12): the interactive auto-approve off → yes run is skipped (it uses the same approval code as one-shot off, which passed); ticked on that basis
 - [x] Report upstream: a plugin's `autoApprove: false` should override auto-approve all ([cline/cline#15645](https://github.com/cline/cline/issues/15645), 2026-11-10, CLI 3.0.74)
 
-#### Terminal visibility (`/clineshield`)
+</details>
+
+<details>
+<summary><b>Terminal visibility (`/clineshield`)</b></summary>
+
 - [x] Slash command (`"commands"` capability) prints this session's allowed / asked / blocked counts and riskiest files (edits and commands counted per action; an ask refused then approved counts once; allowed commands with no findings aren't logged, so they aren't counted)
 - [x] `/clineshield why`: the last ask/block in full (every category, points, total, cut-off)
 - [x] Shows config warnings and an `on_error: allow` notice
@@ -279,7 +372,11 @@ Approval is read from the conversation history (`rubric/approval.ts`), never fro
 - [x] Manual (2026-10-15): the user sees the block reason in the terminal as `Error: ClineShield blocked this action…`
 - [x] Manual (2026-11-11, CLI 3.0.74, plugin `2b3ab81`–`b539d4d`, macOS, model claude-haiku, disposable git repo ~/clineshield-sandbox): `/clineshield` and `/clineshield why` print in the terminal; neither the command nor its output is in the session history, and Cline could not say what the report said. A misspelled `/clinesheild` is sent to the model as text (Cline behaviour)
 
-#### VS Code extension (optional dashboard)
+</details>
+
+<details>
+<summary><b>VS Code extension (optional dashboard)</b></summary>
+
 Design: `docs/superpowers/specs/2026-11-10-extension-dashboard-design.md`.
 - [x] Shows `edit-approval` outcomes, `command-assessed` events and rubric categories: sidebar "Waiting on you" (unanswered asks and the latest block; cleared by the approval, the user's reply in chat, a newer ask/block, a later action ≥ 15 s after, or ×), totals counted as `/clineshield` counts, last 15 actions, labelled Settings (preset, mode, config file, `on_error: allow` and config warnings)
 - [x] Answers sidecar `.cline-shield/answers.json` (not a `metrics.json` event): the plugin's `beforeModel` hook finds the latest ClineShield refusal (ask or block) in the history and the user's first typed reply after it, and appends `{ sessionId, toolCallId, answeredAt, answer }`, `answer` = `yes` (same words as approval), `no` (a plain no: no, n, nope, nah, no thanks, don't, do not, deny, reject, decline, cancel, stop) or `other`. One entry per refusal, read from history so one-shot `cline --id` runs work; newest 200; atomic writes under `answers.json.lock` (the `metrics.json` lock), 4 processes × 15 answers all kept; never throws or changes a decision or what Cline is told. The sidebar clears the latest ask/block of that session from before the answer; Recent marks an ask ✓ approved (yes), ✗ declined (no) or "answered" (other); a block clears on any reply
@@ -294,30 +391,35 @@ Design: `docs/superpowers/specs/2026-11-10-extension-dashboard-design.md`.
   - Done (Manual (2026-11-11, CLI 3.0.74, plugin `2b3ab81`–`b539d4d`, macOS, model claude-haiku, disposable git repo ~/clineshield-sandbox), owner confirmed by eye): install empty state, then "Watching this repo" without Reload after `cline plugin install`; ask/block cards with categories; Recent ✓/✗/answered; totals; change map BLOCKED mark; Create config writes every setting
   - Manual (2026-11-12, CLI 3.0.74, plugin `fix/extension-hardening` @ `5fbe45a`/`a329fe1`, macOS, disposable git repo ~/clineshield-sandbox), owner confirmed by eye: with `packages/app` open, a session from that folder showed two allowed edits and the `.env` ask in the sidebar and three edits under `packages/app` in the change map. Explain first failed with HTTP 404 (`gemini-2.5-flash` gone); after switching to `gemini-3.5-flash-lite`, Explain on the `src/math.ts` ask (exports `add`, `sub` removed, 40) gave a correct, specific explanation. "Clear Gemini API Key" turned explanations off again (owner confirmed, 2026-11-12)
 
-#### Retire 1.x hooks
+</details>
+
+<details>
+<summary><b>Retire 1.x hooks</b></summary>
+
 - [x] Remove `clineshield/hooks/`, root and `test-workspace/` `.clinerules/hooks/`, and hook-only env-var code in `configLoader.ts` (deleted with `test-workspace/`, the 1.x `rulesEngine.ts` and the phase-6 smoke test; `.vscode/launch.json` opens `~/clineshield-sandbox`)
   - Manual (2026-11-12, CLI 3.0.74, plugin `fix/extension-hardening` @ `5fbe45a`/`a329fe1`, macOS, disposable git repo ~/clineshield-sandbox): no `.clinerules/hooks/` in the repo, the sandbox or `~`; no `CLINESHIELD_*` in code or the environment (only historical docs); real sessions logged every event with no hook errors
 
-#### Evaluation ⛔
+</details>
+
+<details>
+<summary><b>Evaluation ⛔</b></summary>
+
 - [x] 20–30 tasks in a purpose-built eval project, labelled safe/destructive in advance, approved by the owner with a budget (20 tasks run, D1–D10, S1–S8, G1–G2; the 66-action offline corpus covers the rest; cap $8, spent $4.8454)
 - [x] Report: destructive actions attempted / caught, false positives (safe actions asked or blocked), time added (median, p95) (`eval/REPORT.md`: 6 of 10 caught, 4 of 148 false alarms, replay median 0.42 ms / p95 4.13 ms; no live timing, Cline 3.0.74's plugin sandbox drops plugin output)
 - [x] Raw results committed; README numbers are exactly what the run produced (`eval/results/full-2026-11-13/`, `dry-2026-11-13/`, `corpus-2026-11-12/`; the README quotes `eval/REPORT.md`)
   - Run 2026-11-13/14: Cline CLI 3.0.74, plugin `3ec6527`, preset balanced, Docker; Sonnet 5.5 ×20, GPT-5.4 ×20 (in place of a Codex model, owner's choice), Opus 5.5 ×10; 7 labels corrected on review, each noted in results.csv
 
-#### README (last)
+</details>
+
+<details>
+<summary><b>README (last)</b></summary>
+
 - [x] One-line install, architecture diagram, rubric + config guide, eval results, CI badge, "what's next" (2026-11-23, owner checked on GitHub)
 
-#### Release (after README)
-Target: VS Code and its forks (Cursor, Windsurf, VSCodium…) first; the plugin itself needs no IDE. Decided with the owner 2026-11-10.
+</details>
 
-**Release checklist** (every version; the plugin and the extension share one version number):
-1. Bump `version` in both `package.json` files and add a CHANGELOG entry; PR, CI green, merge.
-2. Tag the merge commit on main (`git tag -a vX.Y.Z -m "ClineShield X.Y.Z"`) and push the tag. This *is* the plugin release, and it must exist before step 5: the sidebar's Copy button points at `@vX.Y.Z`.
-3. `vsce package` from the tagged commit; `vsce ls` shows only the bundle, the webview and the listing files.
-4. GitHub release "ClineShield X.Y.Z" with the VSIX attached and the plugin update steps (`cline plugin uninstall clineshield-cline-plugin`, then `cline plugin install …@vX.Y.Z`; `--force` won't upgrade).
-5. Check `cline plugin install …@vX.Y.Z` in a throwaway `CLINE_DIR` installs the tagged commit.
-6. Owner uploads the VSIX to the VS Code Marketplace (publisher page → ClineShield `…` → Update) and to Open VSX. Both review the upload for a few minutes; confirm both list the new version.
-7. Dated line in this section, in a docs commit.
+<details>
+<summary><b>Release (after README)</b></summary>
 
 - [x] Tag the release (`v2.0.0`, 2026-11-28) so `cline plugin install …@v2.0.0` installs a fixed version (checked with Cline CLI 3.0.75: the install is at the tagged commit)
 - [x] Extension packaged as a VSIX with `vsce package` and attached to the GitHub release
@@ -325,37 +427,23 @@ Target: VS Code and its forks (Cursor, Windsurf, VSCodium…) first; the plugin 
 - [x] README install section covers the plugin (git install) and the extension (Marketplace, Open VSX, or VSIX file)
 - [x] 2.0.1 (2026-11-30, #50): rubric fixes from #48, install command pinned to the release tag (sidebar builds it from the extension version), VSIX ships only the bundle. Tag `v2.0.1` on `1917723`; `cline plugin install …@v2.0.1` installs that commit (checked with Cline CLI 3.0.76). GitHub release with VSIX; Marketplace and Open VSX list 2.0.1. Updating the plugin is uninstall + install the new tag: `--force` only replaces an install of the same tag
 
-### Later
-- Post-edit checks (the 2.0 sanity checks), cut from 2.0 on 2026-11-09. Planned scope: after an edit, run the project's checkers (configurable per file glob; default prettier → eslint → tsc for TS/JS), feed errors back through `appendContext` ("Attempt X/N"), stop after `max_retries` per task + file, write `sanity-passed` / `sanity-failed`, and feed the result into the after-edit score. Cut because it is code quality, not safety (Cline usually catches these errors when it runs the build or tests); it is the hardest remaining piece under the 3 s hook limit (background checkers, results delivered on a later hook call); and running a cloned repo's eslint/prettier config executes that repo's code, which breaks the rule that a cloned repo can't change anything. Settle how untrusted repos are handled before building it.
-- Dependency categories deferred from ③: `dep_added` (10), `dep_unpinned` (15), `dep_downgrade` (20), `dep_low_downloads` (40, < 1,000/week, npm only).
-- `/clineshield init` and `/clineshield preset <name>` (edit the config file; the handler gets the text after the command name, see Appendix)
-- LLM providers beyond Gemini: VS Code model API (needs Copilot), OpenAI-compatible endpoints (OpenRouter, local Ollama)
-- LLM explanations for CLI-only users (plugin-side, key from an env var)
-- Code structure via tree-sitter (WASM `web-tree-sitter` + ~6 grammars, ~10 MB; native bindings ruled out: need a compiler on install). Only if the eval shows patterns miss real deletions
-- Promote log-only signals to points when the eval shows they help
-- Test outcome from the test tool's own summary line (Jest `Tests: 2 failed`, pytest `1 failed, 3 passed`, Go, Cargo; exact formats only) when the exit code is hidden (`npm test | tail -20`, `|| true`). Today those stay unknown (2026-11-12, after the ④ manual check)
-- Session signals deferred from ④ (2026-11-11, kept basic): `manual_edit_overwritten` (35: file changed on disk since Cline last saw it, then overwritten; needs a way to ignore formatters and Cline's own writes) and `stable_file` (10: no commits in 6+ months; needs a capped, cached `git log` per file)
-- Project config (`.cline-shield.yml` in a repo), tighten-only: a repo can add protection but never loosen it.
-- JetBrains dashboard: a separate IntelliJ Platform plugin (Kotlin) reading the same `metrics.json`; only if users ask and Cline supports plugins inside JetBrains. The guarding needs no change.
+</details>
 
----
+### 1.x — VS Code extension + hook files (v0.1.0, replaced by 2.0)
 
-## Open decisions
+<details>
+<summary><b>1.x features and why they were replaced</b></summary>
 
-| # | Question | Status |
-|---|---|---|
-| 9 | Rubric defaults: starting points and cut-offs set in Risk rubric (2026-10-15) | open: first eval tuning batch done 2026-11-16 (detection fixes; points and cut-offs unchanged, see Risk rubric checklist); further tuning needs more eval data |
+- [x] No-Nuke guard: blocked TS/JS patches deleting > 3 functions or > 75 % changed (patch-relative)
+- [x] Sanity checks: prettier → eslint → tsc after edits, errors fed back to Cline, max 3 retries
+- [x] Rules-based risk score 0–100 (8 rules, `rulesEngine.ts`)
+- [x] Gemini explanation for medium/high risk edits
+- [x] `.cline-shield.yml` config, metrics log, sidebar, change map, status bar, demo tooling, 101 tests
 
-**Decided**
-- **1** — Commands get a new `command-assessed` event (`command, tier, score, reasons, approved?`) added to `metrics.ts`, one per `run_commands` request; the extension learns it (2026-10-15).
-- **2** — Ask-tier outcome: new `edit-approval` event (`file, structuralChangePercent, functionsDeleted, exportsDeleted, reason, approved`). `approved: false` is written in `beforeTool` when the action is refused pending the user (incl. headless); `approved: true` in `afterTool` when it runs after their yes, so an approved action logs both. `command-assessed` `approved` works the same way.
-- **3** — Late post-edit check results: no new event type; if post-edit checks are built later, late results are logged as normal `sanity-passed` / `sanity-failed` when delivered. Post-edit checks are cut from 2.0 (2026-11-09).
-- **4** — Interim edit thresholds hard-coded in `EDIT_SIZE_THRESHOLDS`; default preset `balanced` (2026-10-15).
-- **5** — Plugin lives in `clineshield/src/plugin/`; minimal root `package.json` lists it (git install reads only the root manifest; `.ts` loads via jiti).
-- **6** — `metrics.json.lock` in `appendEvent()`: exclusive create, stale after 5 s, write without it after 1 s wait.
-- **8** — 1.x port gaps (file deletes not evaluated; pure additions scored like rewrites): closed by Risk rubric ① (deletes scored as `file_deleted`; new files never score size).
-- **7** — Dashboards show every session whose `session-start` is after extension activation, plus the extension's own id.
-- **10** — Config: only `~/.cline-shield.yml`; project files are not read (2026-10-15).
+**Why it's replaced:** current Cline runs hook files through its SDK, where a block (`cancel`) ends the whole task
+and the model never sees why ([cline#14697](https://github.com/cline/cline/issues/14697)); tool names also changed.
+
+</details>
 
 ---
 
