@@ -78,10 +78,7 @@ install command with a Copy button. **What it shows:**
 - **Settings:** your preset, mode and config file, with Open config / Create config.
 - **Change map:** every file Cline touched, coloured by its worst risk; files with a blocked attempt are marked.
 
-<p align="center">
-  <img src="assets/screenshots/sidebar.png" alt="ClineShield sidebar: an ask waiting on you with its score and a Gemini explanation, totals and recent activity" width="300">
-  <img src="assets/screenshots/change-map.png" alt="ClineShield change map: files Cline touched, coloured by risk, with a blocked file marked" width="300">
-</p>
+<p align="center"><img src="assets/screenshots/dashboard-card.png" alt="ClineShield in the VS Code sidebar: an ask waiting on you with its score and a Gemini explanation, totals, recent activity, and the change map of files Cline touched, coloured by risk" width="520"></p>
 
 **Explanations (opt-in).** Run **ClineShield: Set Gemini API Key**, then click **Explain** on an action for a
 plain-English explanation from Gemini. Nothing is sent until you click, secrets are stripped from code first, and
