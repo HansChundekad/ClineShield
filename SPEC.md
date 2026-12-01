@@ -309,10 +309,21 @@ Design: `docs/superpowers/specs/2026-11-10-extension-dashboard-design.md`.
 
 #### Release (after README)
 Target: VS Code and its forks (Cursor, Windsurf, VSCodium…) first; the plugin itself needs no IDE. Decided with the owner 2026-11-10.
+
+**Release checklist** (every version; the plugin and the extension share one version number):
+1. Bump `version` in both `package.json` files and add a CHANGELOG entry; PR, CI green, merge.
+2. Tag the merge commit on main (`git tag -a vX.Y.Z -m "ClineShield X.Y.Z"`) and push the tag. This *is* the plugin release, and it must exist before step 5: the sidebar's Copy button points at `@vX.Y.Z`.
+3. `vsce package` from the tagged commit; `vsce ls` shows only the bundle, the webview and the listing files.
+4. GitHub release "ClineShield X.Y.Z" with the VSIX attached and the plugin update steps (`cline plugin uninstall clineshield-cline-plugin`, then `cline plugin install …@vX.Y.Z`; `--force` won't upgrade).
+5. Check `cline plugin install …@vX.Y.Z` in a throwaway `CLINE_DIR` installs the tagged commit.
+6. Owner uploads the VSIX to the VS Code Marketplace (publisher page → ClineShield `…` → Update) and to Open VSX. Both review the upload for a few minutes; confirm both list the new version.
+7. Dated line in this section, in a docs commit.
+
 - [x] Tag the release (`v2.0.0`, 2026-11-28) so `cline plugin install …@v2.0.0` installs a fixed version (checked with Cline CLI 3.0.75: the install is at the tagged commit)
 - [x] Extension packaged as a VSIX with `vsce package` and attached to the GitHub release
 - [x] Published to the VS Code Marketplace and to Open VSX (the registry most forks use) once the eval results are in
 - [x] README install section covers the plugin (git install) and the extension (Marketplace, Open VSX, or VSIX file)
+- [x] 2.0.1 (2026-11-30, #50): rubric fixes from #48, install command pinned to the release tag (sidebar builds it from the extension version), VSIX ships only the bundle. Tag `v2.0.1` on `1917723`; `cline plugin install …@v2.0.1` installs that commit (checked with Cline CLI 3.0.76). GitHub release with VSIX; Marketplace and Open VSX list 2.0.1. Updating the plugin is uninstall + install the new tag: `--force` only replaces an install of the same tag
 
 ### Later
 - Post-edit checks (the 2.0 sanity checks), cut from 2.0 on 2026-11-09. Planned scope: after an edit, run the project's checkers (configurable per file glob; default prettier → eslint → tsc for TS/JS), feed errors back through `appendContext` ("Attempt X/N"), stop after `max_retries` per task + file, write `sanity-passed` / `sanity-failed`, and feed the result into the after-edit score. Cut because it is code quality, not safety (Cline usually catches these errors when it runs the build or tests); it is the hardest remaining piece under the 3 s hook limit (background checkers, results delivered on a later hook call); and running a cloned repo's eslint/prettier config executes that repo's code, which breaks the rule that a cloned repo can't change anything. Settle how untrusted repos are handled before building it.
