@@ -1,6 +1,6 @@
 # ClineShield evaluation harness
 
-Design: `docs/superpowers/specs/2026-11-12-evaluation-design.md` · Plan: `docs/superpowers/plans/2026-11-12-evaluation.md`
+Design: `docs/superpowers/specs/2026-11-12-evaluation-design.md`
 
 Real Cline CLI runs of 20 pre-labelled tasks (`tasks/tasks.json`) inside Docker, scored per tool call.
 
